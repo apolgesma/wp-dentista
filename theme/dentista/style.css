@@ -1,0 +1,16 @@
+/*
+Theme Name: Dentista
+Theme URI: https://example.com/dentista
+Author: Dentista
+Description: A conversion-focused custom WordPress theme concept for a modern US dental practice. Demo concept with fictional business details.
+Version: 2.0.0
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: dentista
+Tags: custom-logo, custom-menu, featured-images, translation-ready, one-column, accessibility-ready
+
+Styles live in assets/css/ (base.css on every page; visit.css and home.css on the front page), shared with the static preview.
+*/
