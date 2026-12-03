@@ -1,0 +1,3 @@
+# Demo site with fictional business details: do not index.
+User-agent: *
+Disallow: /

@@ -1,0 +1,28 @@
+{
+  "name": "dentista",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Dentista: custom WordPress theme and static Netlify preview (demo concept).",
+  "type": "module",
+  "scripts": {
+    "render": "php scripts/render-static.php",
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "qa": "node scripts/qa-story.mjs && node scripts/qa.mjs",
+    "qa:story": "node scripts/qa-story.mjs",
+    "qa:home": "node scripts/qa.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "wpcheck": "php scripts/wpcheck.php",
+    "package": "npm run render && npm run build && node scripts/package.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "gsap": "^3.15.1",
+    "playwright-core": "^1.65.2"
+  }
+}
