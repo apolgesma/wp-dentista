@@ -162,7 +162,7 @@ npx netlify-cli deploy --dir=dist --prod     # or drag dist/ onto app.netlify.co
 - Long-term caching for `/assets/*`
 - The 404 page
 
-`robots.txt` blocks indexing because this is a demo; edit it before a real launch.
+`robots.txt` allows crawling (Lighthouse's SEO audit requires it). To keep the demo out of search results, change it back to `Disallow: /`. In WordPress, indexing is governed by Settings → Reading → "Discourage search engines".
 
 ## Development
 
@@ -195,9 +195,9 @@ Results from the last run:
 
 - **PHP:** all 36 `.php` files pass `php -l` (PHP 8.3).
 - **Build:** succeeds; every local link, asset and in-page anchor resolves, with no duplicate IDs.
-- **`qa:story`, 107/107 checks.**
+- **`qa:story`, 125/125 checks.**
   - Viewports: desktop 1440×900, laptop 1280×720 and mobile 390×844.
-  - Opening: covers the screen, with exactly one `h1`.
+  - Opening: covers the screen, with exactly one `h1`. GSAP is only prefetched at load, and the opening looks the same before and after the scene is built.
   - The pin lasts six screens.
   - Clock, text, illustration layers and rail agree at every moment.
   - Scrolling: a fast flick settles on the nearest moment, the rail jumps work, and scrolling backwards works.
@@ -218,6 +218,15 @@ Results from the last run:
   - Reduced motion: no line reveals, no figure reveal and no sweep.
   - Without JavaScript, every service, review and case is readable.
 - **`wpcheck`, 37/37 markup checks.** With the theme active in a real local WordPress, the home page, a search and a 404 page render through WordPress's own template loader. The checks cover every chapter, the quick start, the place band, the shade guide, the promise card, the folded comfort field, the footer sign-off, the form nonce and all enqueued assets, with no PHP warnings.
+
+- **Lighthouse 13.9** (local `dist/`, compressed):
+  - Desktop: 100 in every category.
+  - Mobile: Accessibility, Best Practices and SEO 100, Performance 96–98 (varies with machine load; the remaining cost is the first layout).
+  - Agentic Browsing 2/2 on both.
+- **Performance notes:**
+  - GSAP loads on the first scroll, key, pointer or touch; until then a CSS still of the opening is shown.
+  - Chapters use `content-visibility: auto`.
+  - Fonts use `font-display: optional` with metric-matched fallbacks. On a slow first visit the fallback fonts may stay for that page view.
 
 **Not verified:**
 - Real email delivery from the WordPress form

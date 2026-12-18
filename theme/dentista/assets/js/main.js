@@ -45,6 +45,37 @@
 	}
 
 	/* ---------- Smooth scrolling for in-page links (with focus management) ---------- */
+	// Chapters off-screen skip rendering (content-visibility) and stand in at an estimated
+	// height until they are near the viewport, so a long smooth scroll can end a little off
+	// as the chapters it passes render at their real height. When it ends, check where the
+	// target landed and glide the rest of the way (at most a few short corrections).
+	var scrolling = null; // the in-page target being scrolled to, until it lands
+	function scrollToTarget(target, tries) {
+		tries = tries || 0;
+		scrolling = target;
+		var before = target.getBoundingClientRect().top;
+		target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+		if (tries >= 3) { return; }
+		var done = false;
+		var settle = function () {
+			if (done) { return; }
+			done = true;
+			window.removeEventListener('scrollend', settle);
+			var margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+			var off = target.getBoundingClientRect().top - margin;
+			// Stop if it landed, or if the page cannot scroll any further toward it.
+			var atEnd = off > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
+			if (Math.abs(off) > 2 && !atEnd && Math.abs(off) < Math.abs(before)) { scrollToTarget(target, tries + 1); } else if (scrolling === target) { scrolling = null; }
+		};
+		if ('onscrollend' in window) { window.addEventListener('scrollend', settle); }
+		setTimeout(settle, reduceMotion ? 50 : 1600); // no scrollend event (older Safari), or nothing to scroll
+	}
+	// The homepage story builds its scene on the first interaction, and that stops a smooth
+	// scroll begun by the same click (visit.js): carry on to the target once it's built.
+	document.addEventListener('dentista:scene', function () { if (scrolling) { scrollToTarget(scrolling); } });
+	window.addEventListener('wheel', function () { scrolling = null; }, { passive: true });
+	window.addEventListener('touchstart', function () { scrolling = null; }, { passive: true });
+
 	document.addEventListener('click', function (e) {
 		var link = e.target.closest('a[href*="#"]');
 		if (!link || e.defaultPrevented) { return; }
@@ -54,7 +85,7 @@
 		var target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
 		if (!target) { return; }
 		e.preventDefault();
-		target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+		scrollToTarget(target);
 		if (window.history && history.pushState) { history.pushState(null, '', url.hash); }
 		if (!target.hasAttribute('tabindex')) { target.setAttribute('tabindex', '-1'); }
 		target.focus({ preventScroll: true });

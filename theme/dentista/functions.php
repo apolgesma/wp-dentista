@@ -93,10 +93,10 @@ function dentista_preload_fonts() {
 add_action( 'wp_head', 'dentista_preload_fonts', 2 );
 
 /**
- * Add a "js" class early so reveal animations only hide content when JS runs.
+ * Early inline script: "js" and "visit-boot" classes on <html> (see dentista_boot_script()).
  */
 function dentista_js_class() {
-	echo "<script>document.documentElement.classList.add('js');</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo dentista_boot_script(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed string.
 }
 add_action( 'wp_head', 'dentista_js_class', 1 );
 

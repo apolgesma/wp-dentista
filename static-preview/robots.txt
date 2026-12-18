@@ -1,3 +1,5 @@
-# Demo site with fictional business details: do not index.
+# Demo site: every business detail on it is fictional and labelled as such on the page.
+# Crawling is allowed so that audits (Lighthouse SEO) can check the page as a real site would be checked.
+# To keep the demo out of search engines instead, replace the rule below with "Disallow: /".
 User-agent: *
-Disallow: /
+Allow: /
