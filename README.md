@@ -77,7 +77,7 @@ All illustrations are inline SVG written for this project, so there are no image
 
 Requirements: WordPress 6.0+, PHP 7.4+.
 
-1. Run `npm run package`, then upload `downloads/dentista-2.0.0.zip` under **Appearance → Themes → Add New Theme → Upload Theme**. Alternatively, copy `theme/dentista/` to `wp-content/themes/dentista/`.
+1. Run `npm run package`, then upload `downloads/dentista-2.0.1.zip` under **Appearance → Themes → Add New Theme → Upload Theme**. Alternatively, copy `theme/dentista/` to `wp-content/themes/dentista/`.
 2. Activate **Dentista** under **Appearance → Themes**.
 3. Visit the home page. `front-page.php` shows the full homepage with the bundled demo content, whatever **Settings → Reading** says.
 4. **Appearance → Customize → Practice details**: phone, email, street address, city/state/ZIP, the three hours lines, the booking button label, the opening headline (use `<em>` for the italic word) and text, and the email address that receives requests.

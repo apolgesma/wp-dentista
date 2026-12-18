@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DENTISTA_VERSION', '2.0.0' );
+define( 'DENTISTA_VERSION', '2.0.1' );
 
 require_once get_template_directory() . '/inc/assets.php';
 require_once get_template_directory() . '/inc/defaults.php';
