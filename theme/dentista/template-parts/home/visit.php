@@ -16,8 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 $visit_steps = dentista_defaults( 'visit_steps' );
 $visit_base  = is_front_page() ? '' : home_url( '/' );
 ?>
-<section class="visit" id="visit" data-visit aria-labelledby="visit-title">
-	<div class="visit__pin">
+<section class="visit" id="visit" data-visit data-gsap="<?php echo esc_attr( dentista_lazy_scripts() ); ?>" aria-labelledby="visit-title">
+	<?php // Pin spacer rendered up front: ScrollTrigger uses it instead of wrapping (moving) the pinned scene. ?>
+	<div class="visit__spacer"><div class="visit__pin">
 
 		<?php
 		// Quick start, written as a sentence: two answers that carry over to the
@@ -364,5 +365,5 @@ $visit_base  = is_front_page() ? '' : home_url( '/' );
 			</div>
 
 		</div>
-	</div>
+	</div></div>
 </section>

@@ -65,33 +65,56 @@ async function runMotion(name, viewport) {
 	page.on('requestfailed', (r) => errors.push('failed: ' + r.url()));
 	await page.goto(base, { waitUntil: 'networkidle' });
 	await page.waitForTimeout(400);
-	await page.screenshot({ path: join(out, `${name}-00-opening.png`) });
 
 	check(`${name}: animated mode active`, await page.locator('.visit--animated').count() === 1);
+
+	// Opening close-up: scene fills the viewport edge to edge, headline legible on its label, story copy hidden.
+	const opening = () => page.evaluate(() => {
+		const r = document.querySelector('.visit__visual').getBoundingClientRect();
+		const h = document.querySelector('.visit__hero');
+		const hr = h.getBoundingClientRect();
+		const copy = getComputedStyle(document.querySelector('.visit__copy'));
+		return {
+			rect: [r.left, r.top, r.width, r.height].map((n) => Math.round(n)),
+			// The scene must fill everything the headline label doesn't (on mobile the label spans the bottom).
+			covers: r.left <= 0.5 && r.top <= 0.5 && r.right >= innerWidth - 0.5 &&
+				r.bottom >= (hr.left <= 1 && hr.right >= innerWidth - 1 ? hr.top : innerHeight) - 0.5,
+			heroVisible: parseFloat(getComputedStyle(h).opacity) > 0.95 && hr.bottom <= innerHeight + 1 && hr.top >= 0,
+			copyHidden: parseFloat(copy.opacity) < 0.05 || copy.visibility === 'hidden',
+			h1: document.querySelector('h1').textContent.trim(),
+			triggers: window.ScrollTrigger ? ScrollTrigger.getAll().length : 0,
+			gsap: !!window.gsap,
+			still: document.querySelector('.visit').classList.contains('is-still'),
+			boot: document.documentElement.classList.contains('visit-boot'),
+		};
+	});
+	const checkOpening = (open, when) => {
+		check(`${name}: opening scene covers the viewport (${when})`, open.covers, open.rect.join(','));
+		check(`${name}: opening headline visible, story copy hidden (${when})`, open.heroVisible && open.copyHidden && open.h1 === 'Dentistry, unhurried.', open.h1);
+	};
+
+	// At load the opening is a still: no timeline or pin yet (built on the first intent to scroll).
+	const still = await opening();
+	check(`${name}: still opening at load, GSAP not loaded, timeline not built yet`, still.still && !still.boot && still.triggers === 0 && !still.gsap, JSON.stringify({ still: still.still, boot: still.boot, triggers: still.triggers, gsap: still.gsap }));
+	check(`${name}: GSAP prefetched after load`, await page.evaluate(() => document.querySelectorAll('link[rel="prefetch"][href*="gsap"]').length === 3));
+	checkOpening(still, 'still');
+	check(`${name}: exactly one h1`, await page.locator('h1').count() === 1);
+
+	// First intent (pointer movement) builds the scene; the opening must not move when it does.
+	await page.mouse.move(viewport.width / 2, viewport.height / 2);
+	await page.waitForTimeout(400);
+	const built = await opening();
+	check(`${name}: scene built on first intent`, !built.still && built.triggers > 0, `${built.triggers} triggers`);
+	checkOpening(built, 'built');
+	check(`${name}: building does not move the opening`, built.rect.every((n, i) => Math.abs(n - still.rect[i]) <= 1), `${still.rect} -> ${built.rect}`);
+	await page.screenshot({ path: join(out, `${name}-00-opening.png`) });
+
 	const st = await page.evaluate(() => {
 		const t = ScrollTrigger.getAll().find((s) => s.pin);
 		const tl = t.animation;
 		return { start: t.start, end: t.end, labels: ['s0', 's1', 's2', 's3', 's4'].map((l) => tl.labels[l] / tl.duration()) };
 	});
 	check(`${name}: pin spans 6 viewports`, Math.abs((st.end - st.start) - viewport.height * 6) < 4, `${st.end - st.start}px`);
-
-	// Opening close-up: scene fills the viewport edge to edge, headline legible on its label, story copy hidden.
-	const open = await page.evaluate(() => {
-		const r = document.querySelector('.visit__visual').getBoundingClientRect();
-		const h = document.querySelector('.visit__hero');
-		const hr = h.getBoundingClientRect();
-		return {
-			// The scene must fill everything the headline label doesn't (on mobile the label spans the bottom).
-			covers: r.left <= 0.5 && r.top <= 0.5 && r.right >= innerWidth - 0.5 &&
-				r.bottom >= (hr.left <= 1 && hr.right >= innerWidth - 1 ? hr.top : innerHeight) - 0.5,
-			heroVisible: parseFloat(getComputedStyle(h).opacity) > 0.95 && hr.bottom <= innerHeight + 1 && hr.top >= 0,
-			copyHidden: parseFloat(getComputedStyle(document.querySelector('.visit__copy')).opacity) < 0.05,
-			h1: document.querySelector('h1').textContent.trim(),
-		};
-	});
-	check(`${name}: opening scene covers the viewport`, open.covers);
-	check(`${name}: opening headline visible, story copy hidden`, open.heroVisible && open.copyHidden && open.h1 === 'Dentistry, unhurried.', open.h1);
-	check(`${name}: exactly one h1`, await page.locator('h1').count() === 1);
 
 	const tops = [];
 	for (let i = 0; i < 5; i++) {
@@ -163,7 +186,7 @@ async function runReduced(name, viewport) {
 	const errors = [];
 	page.on('pageerror', (e) => errors.push(e.message));
 	await page.goto(base, { waitUntil: 'networkidle' });
-	check(`${name}: no pinning in reduced motion`, await page.locator('.visit--animated').count() === 0 && await page.evaluate(() => ScrollTrigger.getAll().filter((s) => s.pin).length) === 0);
+	check(`${name}: no pinning in reduced motion`, await page.locator('.visit--animated').count() === 0 && await page.evaluate(() => !window.ScrollTrigger || ScrollTrigger.getAll().filter((s) => s.pin).length === 0));
 	for (let i = 0; i < 5; i++) {
 		await page.locator(`.visit__step[data-step="${i}"] h3`).evaluate((h) => h.scrollIntoView({ block: 'center' }));
 		await page.waitForTimeout(300);

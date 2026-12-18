@@ -10,8 +10,9 @@
 <meta property="og:description" content="Dentista is a modern family and cosmetic dental practice concept in Austin, TX: gentle care, transparent pricing and same-week appointments. Demo website with fictional details.">
 <meta property="og:type" content="website">
 <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
-<script>document.documentElement.classList.add('js');</script>
+<script>(function(d){d.classList.add('js');if(window.matchMedia&&matchMedia('(prefers-reduced-motion: no-preference)').matches){d.classList.add('visit-boot');addEventListener('load',function(){d.classList.remove('visit-boot');});}})(document.documentElement);</script>
 <link rel="preload" href="./assets/fonts/newsreader-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/newsreader-opsz-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/hanken-grotesk-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/css/base.css">
 <link rel="stylesheet" href="./assets/css/visit.css">
@@ -44,8 +45,8 @@
 </header>
 
 <main id="main" class="site-main">
-<section class="visit" id="visit" data-visit aria-labelledby="visit-title">
-	<div class="visit__pin">
+<section class="visit" id="visit" data-visit data-gsap="./assets/vendor/gsap/gsap.min.js ./assets/vendor/gsap/ScrollTrigger.min.js ./assets/vendor/gsap/SplitText.min.js" aria-labelledby="visit-title">
+		<div class="visit__spacer"><div class="visit__pin">
 
 				<!-- Opening: the arrival scene seen through an arched window. Scrolling opens the window into the story. -->
 		<header class="visit__hero">
@@ -410,7 +411,7 @@
 			</div>
 
 		</div>
-	</div>
+	</div></div>
 </section>
 <section class="sec care" id="care" aria-labelledby="care-title">
 	<div class="container">
@@ -1331,9 +1332,6 @@
 	</a>
 </div>
 
-<script src="./assets/vendor/gsap/gsap.min.js" defer></script>
-<script src="./assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
-<script src="./assets/vendor/gsap/SplitText.min.js" defer></script>
 <script src="./assets/js/visit.js" defer></script>
 <script src="./assets/js/home.js" defer></script>
 <script src="./assets/js/main.js" defer></script>

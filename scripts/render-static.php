@@ -56,7 +56,7 @@ function wp_head() {
 	echo '<meta property="og:description" content="' . esc_attr( $desc ) . "\">\n";
 	echo '<meta property="og:type" content="website">' . "\n";
 	echo '<link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">' . "\n";
-	echo "<script>document.documentElement.classList.add('js');</script>\n";
+	echo dentista_boot_script();
 	$assets = dentista_assets();
 	foreach ( $assets['preload'] as $font ) {
 		echo '<link rel="preload" href="./assets/' . esc_attr( $font ) . '" as="font" type="font/woff2" crossorigin>' . "\n";

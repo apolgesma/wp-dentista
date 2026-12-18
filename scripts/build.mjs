@@ -57,7 +57,9 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => {
 for (const page of ['index.html', '404.html']) {
 	const html = readFileSync(join(dist, page), 'utf8');
 	const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
-	const refs = [...html.matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
+	const refs = [...html.matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'))
+		// scripts the story loads on demand (space-separated URLs)
+		.concat([...html.matchAll(/\sdata-gsap="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
 	for (const ref of refs) {
 		if (/^(https?:|mailto:|tel:|data:)/.test(ref)) continue;
 		if (ref.startsWith('#')) {

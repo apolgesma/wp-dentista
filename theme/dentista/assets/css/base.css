@@ -8,21 +8,44 @@
 	src: url("../fonts/newsreader-opsz-normal.woff2") format("woff2");
 	font-weight: 200 800;
 	font-style: normal;
-	font-display: swap;
+	font-display: optional;
 }
 @font-face {
 	font-family: "Newsreader";
 	src: url("../fonts/newsreader-opsz-italic.woff2") format("woff2");
 	font-weight: 200 800;
 	font-style: italic;
-	font-display: swap;
+	font-display: optional;
 }
 @font-face {
 	font-family: "Hanken Grotesk";
 	src: url("../fonts/hanken-grotesk-wght-normal.woff2") format("woff2");
 	font-weight: 100 900;
 	font-style: normal;
-	font-display: swap;
+	font-display: optional;
+}
+/* font-display: optional. The fonts are preloaded, so they are normally ready for first paint
+   and never swap (a swap re-lays out the whole page after first paint). On a slow first visit
+   the fallbacks below stay for that page view, and the cached fonts are used from the next one.
+   Metric-matched fallbacks: local fonts resized to the web fonts' widths and line metrics,
+   so text doesn't move if the web fonts arrive late (no layout shift). Times New Roman
+   and Arial have metric-compatible twins on Linux (Liberation Serif / Liberation Sans). */
+@font-face {
+	font-family: "Newsreader Fallback";
+	src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("Times");
+	font-style: normal;
+	size-adjust: 108.9%; ascent-override: 68%; descent-override: 24.8%; line-gap-override: 0%;
+}
+@font-face {
+	font-family: "Newsreader Fallback";
+	src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Liberation Serif Italic"), local("Times Italic");
+	font-style: italic;
+	size-adjust: 103.5%; ascent-override: 71.5%; descent-override: 26.1%; line-gap-override: 0%;
+}
+@font-face {
+	font-family: "Hanken Grotesk Fallback";
+	src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+	size-adjust: 98.7%; ascent-override: 101.3%; descent-override: 30.4%; line-gap-override: 0%;
 }
 
 :root {
@@ -40,8 +63,8 @@
 	--oak: #B98E63;
 	--line: rgba(31, 30, 28, 0.14);
 
-	--serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-	--sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+	--serif: "Newsreader", "Newsreader Fallback", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+	--sans: "Hanken Grotesk", "Hanken Grotesk Fallback", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 
 	--gutter: clamp(1.25rem, 4vw, 3.5rem);
 	--header-h: 84px;
@@ -133,9 +156,13 @@ em { font-style: italic; }
 
 /* ---------- Footer ---------- */
 .site-footer { background: var(--graphite); color: #B9B2A6; padding: clamp(4rem, 8vw, 7rem) 0 2rem; font-size: 0.95rem; }
+/* Off-screen until the end of the page: skip its rendering until it nears the viewport. */
+.site-footer { content-visibility: auto; contain-intrinsic-block-size: auto 520px; }
+@media (max-width: 900px) { .site-footer { contain-intrinsic-block-size: auto 1100px; } }
 .site-footer a { color: var(--bone); text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
 .site-footer .brand, .site-footer .brand__name { color: var(--bone); }
+.site-footer .brand__place { color: #B9B2A6; } /* the footer's body grey: 8.4:1 on graphite (ink-soft is too dark here) */
 .site-footer .brand__name em { color: #D9895F; }
 .site-footer__close { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 3rem; padding-bottom: clamp(3rem, 6vw, 5rem); margin-bottom: clamp(3rem, 5vw, 4rem); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
 .site-footer__line { margin: 0; font: 300 clamp(2.6rem, 6.5vw, 6rem)/1 var(--serif); letter-spacing: -0.04em; color: var(--bone); }

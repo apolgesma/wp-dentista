@@ -446,3 +446,53 @@ html:not(.js) .voice + .voice { margin-top: 4rem; }
 	.room { scroll-snap-align: start; }
 	.room:nth-child(2) { margin-top: 0; }
 }
+
+/* ---------- Rendering cost ----------
+   Chapters below the story skip style, layout and paint until they near the viewport, so
+   the first paint (and every ScrollTrigger refresh) only lays out what is on screen.
+   The placeholder heights are each chapter's measured height; "auto" then remembers the
+   real height once a chapter has rendered, so the scrollbar and anchors stay accurate. */
+.site-main > .sec { content-visibility: auto; contain-intrinsic-block-size: auto var(--cis, 1100px); }
+/* Content-box heights (contain-intrinsic-size excludes the section padding). */
+.care { --cis: 1010px; }
+.practice { --cis: 700px; }
+.place { --cis: 960px; }
+.promises { --cis: 960px; }
+.cases { --cis: 830px; }
+.voices { --cis: 540px; }
+.prices { --cis: 1190px; }
+.faq { --cis: 780px; }
+.contact { --cis: 1040px; }
+@media (max-width: 1100px) {
+	.care { --cis: 830px; }
+	.practice { --cis: 700px; }
+	.place { --cis: 740px; }
+	.promises { --cis: 870px; }
+	.cases { --cis: 650px; }
+	.voices { --cis: 440px; }
+	.prices { --cis: 1240px; }
+	.faq { --cis: 715px; }
+	.contact { --cis: 1010px; }
+}
+@media (max-width: 900px) {
+	.care { --cis: 810px; }
+	.practice { --cis: 1030px; }
+	.place { --cis: 720px; }
+	.promises { --cis: 950px; }
+	.cases { --cis: 1040px; }
+	.voices { --cis: 380px; }
+	.prices { --cis: 1960px; }
+	.faq { --cis: 710px; }
+	.contact { --cis: 1770px; }
+}
+@media (max-width: 600px) {
+	.care { --cis: 1060px; }
+	.practice { --cis: 1290px; }
+	.place { --cis: 730px; }
+	.promises { --cis: 1450px; }
+	.cases { --cis: 930px; }
+	.voices { --cis: 450px; }
+	.prices { --cis: 2170px; }
+	.faq { --cis: 790px; }
+	.contact { --cis: 2070px; }
+}

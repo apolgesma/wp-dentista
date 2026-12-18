@@ -84,20 +84,26 @@
 	// The figures are never counted up: a half-finished count ("2.9 average
 	// review score") is a wrong claim on screen. The real number always shows;
 	// figures still below the fold at load rise into place once, when reached.
+	// The observer's first report says which figures start off-screen (no forced layout at load).
 	var counters = $$('[data-counter]');
 	if (!reduceMotion && 'IntersectionObserver' in window) {
+		var seen = [];
 		var countIo = new IntersectionObserver(function (entries) {
 			entries.forEach(function (en) {
-				if (!en.isIntersecting) { return; }
-				countIo.unobserve(en.target);
-				en.target.classList.remove('is-primed');
+				var fig = en.target;
+				var first = seen.indexOf(fig) < 0;
+				if (first) { seen.push(fig); }
+				if (en.isIntersecting) {
+					countIo.unobserve(fig);
+					fig.classList.remove('is-primed');
+				} else if (first && en.boundingClientRect.top > 0) {
+					fig.classList.add('is-primed'); // still below: rise into place when reached
+				}
 			});
 		}, { rootMargin: '0px 0px -8% 0px' });
 		counters.forEach(function (el, i) {
 			var fig = el.closest('dd') || el;
-			if (fig.getBoundingClientRect().top <= window.innerHeight) { return; }
 			fig.style.transitionDelay = (i % 2) * 0.08 + 's';
-			fig.classList.add('is-primed');
 			countIo.observe(fig);
 		});
 	}
@@ -285,55 +291,94 @@
 		});
 	}
 
-	/* ---------- One-time reveals (GSAP, motion allowed only) ---------- */
-	if (!window.gsap || !window.ScrollTrigger) { return; }
-	var gsap = window.gsap;
-	gsap.registerPlugin(window.ScrollTrigger);
-	if (window.SplitText) { gsap.registerPlugin(window.SplitText); }
+	/* ---------- One-time reveals (GSAP, motion allowed only) ----------
+	   Triggered by IntersectionObserver rather than ScrollTrigger: observers cost nothing
+	   on refresh/resize and stay correct while off-screen chapters skip rendering
+	   (content-visibility in home.css). Only the pinned story uses ScrollTrigger.
+	   GSAP isn't loaded with the page: visit.js loads it on the first intent to scroll (long
+	   before these chapters are reached) and announces it with 'dentista:gsap'. */
+	if (!('IntersectionObserver' in window)) { return; }
+	if (window.gsap) { setupReveals(); } else { document.addEventListener('dentista:gsap', setupReveals, { once: true }); }
 
-	gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', function () {
-		// Chapter headings rise line by line out of a mask.
-		if (window.SplitText) {
-			$$('[data-split]').forEach(function (el) {
-				window.SplitText.create(el, {
-					type: 'lines',
-					mask: 'lines',
-					autoSplit: true,
-					onSplit: function (self) {
-						return gsap.from(self.lines, {
-							yPercent: 105, duration: 1.2, ease: 'expo.out', stagger: 0.09,
-							scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+	function setupReveals() {
+		var gsap = window.gsap;
+		if (window.SplitText) { gsap.registerPlugin(window.SplitText); }
+
+		gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', function (context) {
+			var observers = [];
+			// Run fn once, the first time el comes within `margin` of the viewport.
+			var when = function (el, margin, fn) {
+				var io = new IntersectionObserver(function (entries) {
+					if (!entries[0].isIntersecting) { return; }
+					io.disconnect();
+					fn();
+				}, { rootMargin: margin });
+				io.observe(el);
+				observers.push(io);
+			};
+			var REACHED = '0px 0px -12% 0px'; // the old ScrollTrigger start: 'top 88%'
+
+			// Chapter headings rise line by line out of a mask. They are split (and their lines
+			// lowered) half a screen before they are reached, then rise when they are.
+			if (window.SplitText) {
+				$$('[data-split]').forEach(function (el, i) {
+					// context.add(name, fn) returns fn wrapped so what it creates later reverts with the context.
+					when(el, '0px 0px 50% 0px', context.add('reveal' + i, function () {
+						var played = false;
+						var tween = null;
+						window.SplitText.create(el, {
+							type: 'lines',
+							mask: 'lines',
+							autoSplit: true,
+							onSplit: function (self) {
+								tween = gsap.from(self.lines, { yPercent: 105, duration: 1.2, ease: 'expo.out', stagger: 0.09, paused: !played });
+								return tween;
+							}
 						});
+						when(el, REACHED, function () { played = true; if (tween) { tween.play(); } });
+					}));
+				});
+			}
+
+			// The founder's signature writes itself once.
+			// Only primed (hidden) while still below the fold, like the counters.
+			var sig = $('.practice__signature path');
+			if (sig) {
+				var write = null;
+				var sigIo = new IntersectionObserver(function (entries) {
+					var en = entries[0];
+					if (en.isIntersecting) {
+						sigIo.disconnect();
+						if (write) { write.play(); }
+					} else if (!write && en.boundingClientRect.top > 0) {
+						write = context.add('signature', function () {
+							var len = sig.getTotalLength();
+							return gsap.fromTo(sig, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 2.6, ease: 'power2.inOut', paused: true });
+						})();
+					}
+				}, { rootMargin: REACHED });
+				sigIo.observe(sig);
+				observers.push(sigIo);
+			}
+
+			// The first comparison sweeps once to show that it can be dragged.
+			var first = $('[data-compare]');
+			if (first) {
+				var range = $('.cases__range', first);
+				var o = { v: 50 };
+				var sweep = gsap.to(o, {
+					keyframes: [{ v: 80, duration: 0.9, ease: 'power2.inOut' }, { v: 50, duration: 1.3, ease: 'expo.inOut' }],
+					paused: true,
+					onUpdate: function () {
+						if (first.hasAttribute('data-touched')) { return; }
+						range.value = o.v;
+						first.style.setProperty('--pos', o.v + '%');
 					}
 				});
-			});
-		}
+				when(first, '0px 0px -30% 0px', function () { sweep.play(); }); // was start: 'top 70%'
+			}
 
-		// The founder's signature writes itself once.
-		var sig = $('.practice__signature path');
-		// Only primed (hidden) while still below the fold, like the counters.
-		if (sig && sig.getBoundingClientRect().top > window.innerHeight) {
-			var len = sig.getTotalLength();
-			gsap.fromTo(sig, { strokeDasharray: len, strokeDashoffset: len }, {
-				strokeDashoffset: 0, duration: 2.6, ease: 'power2.inOut',
-				scrollTrigger: { trigger: sig, start: 'top 88%', once: true }
-			});
-		}
-
-		// The first comparison sweeps once to show that it can be dragged.
-		var first = $('[data-compare]');
-		if (first) {
-			var range = $('.cases__range', first);
-			var o = { v: 50 };
-			gsap.to(o, {
-				keyframes: [{ v: 80, duration: 0.9, ease: 'power2.inOut' }, { v: 50, duration: 1.3, ease: 'expo.inOut' }],
-				scrollTrigger: { trigger: first, start: 'top 70%', once: true },
-				onUpdate: function () {
-					if (first.hasAttribute('data-touched')) { return; }
-					range.value = o.v;
-					first.style.setProperty('--pos', o.v + '%');
-				}
-			});
-		}
-	});
+			return function () { observers.forEach(function (io) { io.disconnect(); }); };
+		});
+	}
 })();
